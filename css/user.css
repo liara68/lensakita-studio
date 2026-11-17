@@ -1,0 +1,73 @@
+/* css/user.css - Gaya halaman pelanggan (folder user/) */
+.subnav{background:var(--white);border-bottom:1px solid var(--line)}
+.subnav .container{display:flex;gap:6px;overflow-x:auto}
+.subnav a{padding:14px 18px;text-decoration:none;color:var(--black);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+.subnav a:hover,.subnav a.on{border-color:var(--brown);color:var(--dark)}
+.user-wrap{padding:40px 0 70px}
+.greet{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.greet p{color:#6b5d54}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:30px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.stat strong{display:block;font:700 2.4rem 'Cormorant Garamond',serif;color:var(--dark);line-height:1}
+.stat span{color:#6b5d54}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:24px}
+.panel h2{font-size:1.7rem;margin-bottom:14px}
+.table-wrap{overflow-x:auto}
+table.table{width:100%;border-collapse:collapse;font-size:.95rem}
+.table th{text-align:left;background:var(--cream);padding:10px 12px;font-weight:600;white-space:nowrap}
+.table td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table .act{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:26px;text-align:center;color:#6b5d54}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.82rem;font-weight:500;white-space:nowrap;background:#eee}
+.b-menunggu,.b-pending,.b-belum{background:#fbf0d8;color:#7a5a12}
+.b-dikonfirmasi,.b-dikerjakan{background:#e1ecf7;color:#1f4e79}
+.b-selesai,.b-berhasil{background:#e6f2e4;color:#2f5d2a}
+.b-dibatalkan,.b-gagal,.b-kedaluwarsa{background:#f8e3e0;color:#8a2c22}
+.book-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:start}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.summary{position:sticky;top:90px}
+.summary img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.summary ul{list-style:none;margin:10px 0}.summary li{padding:3px 0 3px 20px;position:relative;font-size:.94rem}
+.summary li::before{content:"\2713";position:absolute;left:0;color:var(--brown);font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--brown);padding-top:12px;margin-top:12px}
+.total strong{font:700 1.8rem 'Cormorant Garamond',serif;color:var(--dark)}
+.user-wrap form .btn{margin-top:20px}
+.detail dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px}.detail dt{color:#6b5d54}
+@media(max-width:900px){.book-grid{grid-template-columns:1fr}.summary{position:static}.stats{grid-template-columns:1fr}}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+
+/* ===== Tahap 4: pembayaran ===== */
+.pay-list{display:grid;grid-template-columns:170px 1fr;gap:8px 14px}.pay-list dt{color:#6b5d54}
+.method{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 8px;cursor:pointer;font-weight:500}
+.method input{width:auto}.method:has(input:checked){border-color:var(--brown);background:var(--cream)}
+.alert-wait{background:#fbf0d8;color:#7a5a12}
+.qris{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);text-align:center}
+.qris-frame{width:min(280px,100%);aspect-ratio:1/1;margin:0 auto;padding:12px;background:#fff;border:2px solid var(--brown);border-radius:var(--radius);display:flex;align-items:center;justify-content:center}
+.qris-frame img{width:100%;height:100%;object-fit:contain}
+.qris-empty{display:flex;flex-direction:column;gap:6px;padding:10px;font-size:.9rem;color:#6b5d54}
+.qris-empty strong{color:var(--dark)}.qris-empty code{font-size:.85rem;word-break:break-all}
+.qris-cap{margin-top:14px;font-weight:500;color:var(--dark)}
+.qris-amount{margin-top:2px;color:#6b5d54}.qris-amount strong{color:var(--dark);font-size:1.15rem}
+.qris-dl{display:inline-block;margin-top:6px;font-size:.9rem}
+.qris-steps{text-align:left;margin:16px 0 0;padding-left:22px;font-size:.92rem;color:#6b5d54}.qris-steps li{padding:2px 0}
+.qris-note{margin-top:12px;font-size:.88rem;color:#6b5d54;text-align:center}
+#btnPay:disabled{opacity:.5;cursor:not-allowed}
+
+
+/* Metode pembayaran multi-kanal */
+.payment-intro{color:#6b5d54;margin-bottom:14px;line-height:1.6}
+.payment-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.payment-method{display:flex;align-items:center;gap:10px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.2s}
+.payment-method:has(input:checked){border-color:var(--brown);background:var(--cream);box-shadow:0 0 0 2px rgba(120,85,60,.08)}
+.payment-method input{width:auto;flex:0 0 auto}
+.method-logo{width:42px;height:34px;display:grid;place-items:center;border-radius:8px;background:#f2eee9;color:var(--dark);font-weight:700;font-size:.82rem;flex:0 0 auto}
+.method-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.method-copy small{font-size:.76rem;color:#75685f;line-height:1.35}
+.payment-detail{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff;line-height:1.6}
+.payment-detail h3{margin:0 0 8px;color:var(--dark)}
+.payment-unavailable{padding:14px;border-radius:9px;background:#fbf0d8;color:#765716}.payment-unavailable p{margin:5px 0 0}
+.payment-unavailable code{overflow-wrap:anywhere}
+.official-qris-wrap{width:min(270px,100%);margin:14px auto;padding:10px;border:1px solid var(--line);border-radius:10px}.official-qris{display:block;width:100%;height:auto;object-fit:contain}
+.payment-total{font-weight:700;font-size:1.2rem;text-align:center}.payment-hint{font-size:.9rem;color:#6b5d54}
+.bank-detail{display:grid;grid-template-columns:140px 1fr;gap:7px 12px}.bank-detail dt{color:#6b5d54}.bank-detail dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.payment-ack{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:.9rem;line-height:1.5}.payment-ack input{width:auto;margin-top:4px;flex:0 0 auto}
+@media(max-width:560px){.payment-methods{grid-template-columns:1fr}.pay-list{grid-template-columns:1fr;gap:3px}.pay-list dd{margin:0 0 8px}.bank-detail{grid-template-columns:1fr;gap:2px}.bank-detail dd{margin-bottom:8px}}
