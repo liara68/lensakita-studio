@@ -122,35 +122,184 @@ function resizeImage(file, max, done) {
 function svcForm(id) {
   const d = DB(), s = d.services.find(x => x.id === id) || {categoryId: 1, name: '', desc: '', price: '', image: ''};
   openModal(`<h2>${id ? 'Edit' : 'Tambah'} layanan</h2><form id="svcForm" novalidate><div class="alert alert-error" id="fMsg"></div>
-    <label for="fCat">Kategori</label><select id="fCat">${d.categories.map(c => `<option value="${c.id}" ${c.id === s.categoryId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-    <label for="fName">Nama layanan</label><input id="fName" value="${esc(s.name)}"><label for="fDesc">Deskripsi</label><textarea id="fDesc" rows="3">${esc(s.desc)}</textarea>
-    <label for="fPrice">Harga dasar (Rp)</label><input type="number" id="fPrice" min="1000" step="1000" value="${esc(s.price)}">
-    <label for="fFile">Foto layanan</label>
-    <img id="fPrev" src="${esc(s.image || '')}" alt="Pratinjau foto" style="width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-bottom:8px;${s.image ? '' : 'display:none'}">
-    <input type="file" id="fFile" accept="image/*"><small style="color:#6b5d54">Pilih foto dari komputer/HP. Otomatis diperkecil.</small>
-    <label for="fImg">atau alamat gambar (URL, opsional)</label><input id="fImg" placeholder="https://..." value="${s.image && s.image.startsWith('data:') ? '' : esc(s.image)}">
-    <button class="btn" style="margin-top:18px">Simpan layanan</button></form>`);
-  let uploadedImg = '';
-  $('fFile').onchange = () => {
-    const f = $('fFile').files[0]; if (!f) return;
-    resizeImage(f, 1000, (data, err) => {
-      if (err) { toast(err, 'error'); return; }
-      uploadedImg = data; $('fPrev').src = data; $('fPrev').style.display = 'block';
-    });
-  };
-  $('svcForm').onsubmit = ev => {
-    ev.preventDefault(); const price = Math.round(+$('fPrice').value); let err = '';
-    if ($('fName').value.trim().length < 3) err = 'Nama layanan minimal 3 karakter.'; else if (!(price >= 1000)) err = 'Harga minimal Rp 1.000.';
-    if (err) { $('fMsg').textContent = err; $('fMsg').classList.add('show'); return; }
-    const x = Store.load(); let t = x.services.find(z => z.id === id);
-    if (!t) {
-      t = {id: Store.nextId(x.services)}; x.services.push(t);
-      [['Basic', 1, 2, ['1 fotografer', '20 file hasil edit']], ['Standard', 1.6, 4, ['1 fotografer', '50 file hasil edit', 'Cetak 2 foto 8R']], ['Premium', 2.4, 6, ['2 fotografer', '100 file hasil edit', '1 video highlight']]]
-        .forEach(k => x.packages.push({id: Store.nextId(x.packages), serviceId: t.id, name: k[0], price: Math.round(price * k[1] / 1000) * 1000, hours: k[2], features: k[3]}));
+  <label for="fCat">Kategori</label><select id="fCat">${d.categories.map(c => `<option value="${c.id}" ${c.id === s.categoryId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+  <label for="fName">Nama layanan</label><input id="fName" value="${esc(s.name)}"><label for="fDesc">Deskripsi</label><textarea id="fDesc" rows="3">${esc(s.desc)}</textarea>
+  <label for="fPrice">Harga dasar (Rp)</label><input type="number" id="fPrice" min="1000" step="1000" value="${esc(s.price)}">
+  <label for="fFile">Foto layanan</label>
+  <img id="fPrev" src="${esc(s.image || '')}" alt="Pratinjau foto" style="width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-bottom:8px;${s.image ? '' : 'display:none'}">
+  <input type="file" id="fFile" accept="image/*"><small style="color:#6b5d54">Pilih foto dari komputer/HP. Otomatis diperkecil.</small>
+  <label for="fImg">atau alamat gambar (URL, opsional)</label><input id="fImg" placeholder="https://..." value="${s.image && s.image.startsWith('data:') ? '' : esc(s.image)}">
+  <button class="btn" style="margin-top:18px">Simpan layanan</button></form>`);
+
+
+let uploadedImg = '';
+
+$('fFile').onchange = () => {
+  const f = $('fFile').files[0];
+  if (!f) return;
+
+  resizeImage(f, 1000, async (data, err) => {
+    if (err) {
+      toast(err, 'error');
+      return;
     }
-    Object.assign(t, {categoryId: +$('fCat').value, name: $('fName').value.trim(), desc: $('fDesc').value.trim(), price, image: uploadedImg || $('fImg').value.trim() || t.image || 'https://picsum.photos/seed/lk' + t.id + '/800/600'});
-    if (!Store.save(x)) return; closeModal(); drawServices(); toast('Layanan disimpan.');
+
+    try {
+      const blob = await (await fetch(data)).blob();
+      const fileName = `services/${Date.now()}.jpg`;
+
+      const { data: uploaded, error } = await supabaseClient
+        .storage
+        .from('portfolio')
+        .upload(fileName, blob, {
+          contentType: 'image/jpeg',
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      const { data: publicData } = supabaseClient
+        .storage
+        .from('portfolio')
+        .getPublicUrl(uploaded.path);
+
+      uploadedImg = publicData.publicUrl;
+
+      $('fPrev').src = uploadedImg;
+      $('fPrev').style.display = 'block';
+
+      toast('Foto berhasil diunggah ke Supabase!');
+    } catch (error) {
+      console.error(error);
+      toast('Upload gagal: ' + error.message, 'error');
+    }
+  });
+};
+
+  
+$('svcForm').onsubmit = async ev => {
+  ev.preventDefault();
+
+  const price = Math.round(+$('fPrice').value);
+  let err = '';
+
+  if ($('fName').value.trim().length < 3) {
+    err = 'Nama layanan minimal 3 karakter.';
+  } else if (!(price >= 1000)) {
+    err = 'Harga minimal Rp 1.000.';
+  }
+
+  if (err) {
+    $('fMsg').textContent = err;
+    $('fMsg').classList.add('show');
+    return;
+  }
+
+  const x = Store.load();
+  let t = x.services.find(z => z.id === id);
+
+  const image =
+    uploadedImg ||
+    $('fImg').value.trim() ||
+    (t && t.image) ||
+    'https://picsum.photos/seed/lk' + (id || Date.now()) + '/800/600';
+
+  const serviceData = {
+    category_id: Number($('fCat').value),
+    name: $('fName').value.trim(),
+    description: $('fDesc').value.trim(),
+    price: price,
+    image: image
   };
+
+  try {
+    let result;
+
+    if (id) {
+      result = await supabaseClient
+        .from('services')
+        .update(serviceData)
+        .eq('id', id)
+        .select('id')
+        .single();
+    } else {
+      result = await supabaseClient
+        .from('services')
+        .insert(serviceData)
+        .select('id')
+        .single();
+    }
+
+    if (result.error) throw result.error;
+
+    const serviceId = Number(result.data.id);
+
+    if (!t) {
+      t = { id: serviceId };
+      x.services.push(t);
+
+      const defaults = [
+        ['Basic', 1, 2, ['1 fotografer', '20 file hasil edit']],
+        ['Standard', 1.6, 4, ['1 fotografer', '50 file hasil edit', 'Cetak 2 foto 8R']],
+        ['Premium', 2.4, 6, ['2 fotografer', '100 file hasil edit', '1 video highlight']]
+      ];
+
+      const newPackages = defaults.map(k => ({
+        service_id: serviceId,
+        name: k[0],
+        price: Math.round(price * k[1] / 1000) * 1000,
+        hours: k[2],
+        features: k[3]
+      }));
+
+      const packageResult = await supabaseClient
+        .from('packages')
+        .insert(newPackages);
+
+      if (packageResult.error) {
+        await supabaseClient
+          .from('services')
+          .delete()
+          .eq('id', serviceId);
+
+        throw packageResult.error;
+      }
+
+      defaults.forEach(k => {
+        x.packages.push({
+          id: Store.nextId(x.packages),
+          serviceId: serviceId,
+          name: k[0],
+          price: Math.round(price * k[1] / 1000) * 1000,
+          hours: k[2],
+          features: k[3]
+        });
+      });
+    }
+
+    Object.assign(t, {
+      id: serviceId,
+      categoryId: Number($('fCat').value),
+      name: serviceData.name,
+      desc: serviceData.description,
+      price: price,
+      image: image
+    });
+
+    if (!Store.save(x)) {
+      throw new Error('Data online tersimpan, tetapi penyimpanan lokal gagal.');
+    }
+
+    closeModal();
+    drawServices();
+    toast('Layanan berhasil disimpan ke Supabase!');
+
+  } catch (error) {
+    console.error(error);
+    toast('Gagal menyimpan: ' + error.message, 'error');
+  }
+};
+
 }
 function pkgModal(sid) {
   const d = DB(), s = d.services.find(x => x.id === sid);

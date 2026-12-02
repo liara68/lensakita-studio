@@ -15,8 +15,8 @@
     <h2>Masuk</h2>
     <p class="sub">Login sebagai admin atau pelanggan.</p>
     <div class="alert alert-error" id="msg" role="alert"></div>
-    <label for="username">Username</label>
-    <input id="username" autocomplete="username" required>
+    <label for="username">Email</label>
+    <input type="email" id="username" autocomplete="username" required>
     <label for="password">Password</label>
     <input type="password" id="password" autocomplete="current-password" required>
     <button class="btn" type="submit">Login</button>
@@ -25,18 +25,52 @@
   </form>
 </main>
 <footer class="site-footer" id="site-footer"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/main.js"></script>
 <script>
 // Jika sudah login, langsung arahkan ke dashboard sesuai peran
-(function () { const u = Auth.current(); if (u) location.replace(u.role === 'admin' ? 'admin/dashboard.html' : 'user/dashboard.html'); })();
-document.getElementById('loginForm').addEventListener('submit', function (e) {
+(function () {
+  const u = Auth.current();
+
+  if (u) {
+    location.replace(
+      u.role === 'admin'
+        ? 'admin/dashboard.html'
+        : 'user/dashboard.html'
+    );
+  }
+})();
+
+document.getElementById('loginForm').addEventListener('submit', async function (e) {
   e.preventDefault();
-  const r = Auth.login(document.getElementById('username').value, document.getElementById('password').value);
+
   const msg = document.getElementById('msg');
-  if (!r.ok) { msg.textContent = r.msg; msg.classList.add('show'); return; }
-  location.href = r.role === 'admin' ? 'admin/dashboard.html' : 'user/dashboard.html';
+  const btn = this.querySelector('button[type="submit"]');
+
+  msg.textContent = '';
+  msg.classList.remove('show');
+
+  if (btn) btn.disabled = true;
+
+  const r = await Auth.login(
+    document.getElementById('username').value,
+    document.getElementById('password').value
+  );
+
+  if (btn) btn.disabled = false;
+
+  if (!r.ok) {
+    msg.textContent = r.msg;
+    msg.classList.add('show');
+    return;
+  }
+
+  location.href = r.role === 'admin'
+    ? 'admin/dashboard.html'
+    : 'user/dashboard.html';
 });
 </script>
 </body>
