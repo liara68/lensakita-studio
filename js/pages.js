@@ -242,7 +242,7 @@ const pkgCard = (p, svcId) => `
 
   // Cari slug kategori berdasarkan ID
   const slug = id =>
-    (categories.find(c => c.id === id) || {}).slug;
+  (categories.find(c => Number(c.id) === Number(id)) || {}).slug;
 
   // Data portofolio dari Supabase
   const custom = portfolio.map(p => ({

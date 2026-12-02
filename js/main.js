@@ -44,26 +44,91 @@ function toast(msg, type) {
   setTimeout(() => t.remove(), 3200);
 }
 
+
 /* ===== Khusus halaman Home ===== */
-(function () {
+(async function () {
   const box = document.getElementById('featuredServices');
-  if (!box) return;
-  const db = Store.load();
-  box.innerHTML = db.categories.map(c => {
-    const svcs = db.services.filter(s => s.categoryId === c.id);
-    const s = svcs[0];
-    const min = Math.min(...svcs.map(x => x.price));
-    return `<article class="card">
-      <img src="${esc(s.image)}" alt="${esc(c.name)}" loading="lazy">
-      <div class="card-body">
-        <h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>
-        <div class="card-foot"><span class="price">Mulai ${rupiah(min)}</span>
-        <a class="btn btn-sm" href="services.html#${esc(c.slug)}">Lihat layanan</a></div>
-      </div></article>`;
-  }).join('');
   const port = document.getElementById('portfolioGrid');
-  if (port) port.innerHTML = db.services.filter((s, i) => [0,2,5,8,11,14].includes(i)).map(s => `<figure><img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy"></figure>`).join('');
+
+  if (!box && !port) return;
+
+  try {
+    const [catRes, serviceRes] = await Promise.all([
+      supabaseClient
+        .from('categories')
+        .select('id, slug, name')
+        .order('id'),
+
+      supabaseClient
+        .from('services')
+        .select('id, category_id, name, price, description, image')
+        .order('id')
+    ]);
+
+    if (catRes.error) throw catRes.error;
+    if (serviceRes.error) throw serviceRes.error;
+
+    const categories = catRes.data || [];
+    const services = serviceRes.data || [];
+
+    // Layanan unggulan dari Supabase
+    if (box) {
+      box.innerHTML = categories.map(c => {
+        const svcs = services.filter(
+          s => Number(s.category_id) === Number(c.id)
+        );
+
+        if (!svcs.length) return '';
+
+        const s = svcs[0];
+        const prices = svcs
+          .map(x => Number(x.price) || 0)
+          .filter(x => x > 0);
+
+        const min = prices.length ? Math.min(...prices) : 0;
+
+        return `
+          <article class="card">
+            <img src="${esc(s.image || '')}"
+              alt="${esc(c.name)}" loading="lazy">
+            <div class="card-body">
+              <h3>${esc(c.name)}</h3>
+              <p>${esc(s.description || '')}</p>
+              <div class="card-foot">
+                <span class="price">Mulai ${rupiah(min)}</span>
+                <a class="btn btn-sm"
+                  href="services.html#${esc(c.slug || '')}">
+                  Lihat layanan
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Foto portofolio di halaman depan dari Supabase
+    if (port) {
+      const selected = services.filter(
+        (s, i) => [0, 2, 5, 8, 11, 14].includes(i)
+      );
+
+      port.innerHTML = selected.map(s => `
+        <figure>
+          <img src="${esc(s.image || '')}"
+            alt="${esc(s.name)}" loading="lazy">
+        </figure>
+      `).join('');
+    }
+
+  } catch (error) {
+    console.error('Gagal memuat data Home:', error);
+
+    if (box) box.innerHTML = '<p>Gagal memuat layanan.</p>';
+    if (port) port.innerHTML = '<p>Gagal memuat portofolio.</p>';
+  }
 })();
+
 
 /* Jika sebuah gambar gagal dimuat (alamat salah / file tidak ada), tampilkan placeholder, bukan gambar rusak */
 const IMG_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="#F5EFE6"/><text x="50%" y="50%" fill="#A67B5B" font-size="32" font-family="sans-serif" text-anchor="middle">Foto belum tersedia</text></svg>');
