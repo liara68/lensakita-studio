@@ -42,11 +42,14 @@ const pkgCard = (p, svcId) => `
   }
 
   // Sesuaikan nama kolom Supabase dengan kode website
-  const categories = catRes.data || [];
+  const categories = (catRes.data || []).map(c => ({
+  ...c,
+  id: Number(c.id)
+}));
 
   const services = (serviceRes.data || []).map(s => ({
     ...s,
-    categoryId: s.category_id,
+    categoryId: Number(s.category_id),
     desc: s.description
   }));
 
@@ -150,13 +153,16 @@ const pkgCard = (p, svcId) => `
   }
 
   // Sesuaikan nama kolom Supabase
-  const categories = catRes.data || [];
+  const categories = (catRes.data || []).map(c => ({
+  ...c,
+  id: Number(c.id)
+}));
 
   const services = (serviceRes.data || []).map(s => ({
     ...s,
-    categoryId: s.category_id,
+    categoryId: Number(s.category_id),
     desc: s.description
-  }));
+    }));
 
   const packages = (packageRes.data || []).map(p => ({
     ...p,
