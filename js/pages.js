@@ -180,7 +180,10 @@ const pkgCard = (p, svcId) => `
   // Tampilkan pilihan layanan
   sel.innerHTML = db.categories.map(c => `
     <optgroup label="${esc(c.name)}">
-      ${db.services.filter(s => s.categoryId === c.id)
+      ${db.services.filter(s =>
+  Number(s.categoryId) === Number(c.id) &&
+  !(s.image || '').includes('picsum.photos')
+)
         .map(s => `<option value="${s.id}">${esc(s.name)}</option>`)
         .join('')}
     </optgroup>
