@@ -37,37 +37,10 @@ table.table{width:100%;border-collapse:collapse;font-size:.95rem}
 @media(max-width:560px){.row2{grid-template-columns:1fr}}
 
 /* ===== Tahap 4: pembayaran ===== */
+.sim-banner{background:#fbf0d8;color:#7a5a12;border-radius:8px;padding:10px 14px;font-size:.92rem;margin-bottom:18px}
 .pay-list{display:grid;grid-template-columns:170px 1fr;gap:8px 14px}.pay-list dt{color:#6b5d54}
 .method{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 8px;cursor:pointer;font-weight:500}
 .method input{width:auto}.method:has(input:checked){border-color:var(--brown);background:var(--cream)}
-.alert-wait{background:#fbf0d8;color:#7a5a12}
-.qris{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);text-align:center}
-.qris-frame{width:min(280px,100%);aspect-ratio:1/1;margin:0 auto;padding:12px;background:#fff;border:2px solid var(--brown);border-radius:var(--radius);display:flex;align-items:center;justify-content:center}
-.qris-frame img{width:100%;height:100%;object-fit:contain}
-.qris-empty{display:flex;flex-direction:column;gap:6px;padding:10px;font-size:.9rem;color:#6b5d54}
-.qris-empty strong{color:var(--dark)}.qris-empty code{font-size:.85rem;word-break:break-all}
-.qris-cap{margin-top:14px;font-weight:500;color:var(--dark)}
-.qris-amount{margin-top:2px;color:#6b5d54}.qris-amount strong{color:var(--dark);font-size:1.15rem}
-.qris-dl{display:inline-block;margin-top:6px;font-size:.9rem}
-.qris-steps{text-align:left;margin:16px 0 0;padding-left:22px;font-size:.92rem;color:#6b5d54}.qris-steps li{padding:2px 0}
-.qris-note{margin-top:12px;font-size:.88rem;color:#6b5d54;text-align:center}
-#btnPay:disabled{opacity:.5;cursor:not-allowed}
-
-
-/* Metode pembayaran multi-kanal */
-.payment-intro{color:#6b5d54;margin-bottom:14px;line-height:1.6}
-.payment-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.payment-method{display:flex;align-items:center;gap:10px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.2s}
-.payment-method:has(input:checked){border-color:var(--brown);background:var(--cream);box-shadow:0 0 0 2px rgba(120,85,60,.08)}
-.payment-method input{width:auto;flex:0 0 auto}
-.method-logo{width:42px;height:34px;display:grid;place-items:center;border-radius:8px;background:#f2eee9;color:var(--dark);font-weight:700;font-size:.82rem;flex:0 0 auto}
-.method-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.method-copy small{font-size:.76rem;color:#75685f;line-height:1.35}
-.payment-detail{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff;line-height:1.6}
-.payment-detail h3{margin:0 0 8px;color:var(--dark)}
-.payment-unavailable{padding:14px;border-radius:9px;background:#fbf0d8;color:#765716}.payment-unavailable p{margin:5px 0 0}
-.payment-unavailable code{overflow-wrap:anywhere}
-.official-qris-wrap{width:min(270px,100%);margin:14px auto;padding:10px;border:1px solid var(--line);border-radius:10px}.official-qris{display:block;width:100%;height:auto;object-fit:contain}
-.payment-total{font-weight:700;font-size:1.2rem;text-align:center}.payment-hint{font-size:.9rem;color:#6b5d54}
-.bank-detail{display:grid;grid-template-columns:140px 1fr;gap:7px 12px}.bank-detail dt{color:#6b5d54}.bank-detail dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.payment-ack{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:.9rem;line-height:1.5}.payment-ack input{width:auto;margin-top:4px;flex:0 0 auto}
-@media(max-width:560px){.payment-methods{grid-template-columns:1fr}.pay-list{grid-template-columns:1fr;gap:3px}.pay-list dd{margin:0 0 8px}.bank-detail{grid-template-columns:1fr;gap:2px}.bank-detail dd{margin-bottom:8px}}
+.sim-opt{display:grid;gap:10px;margin-top:16px}
+.sim-opt .btn{width:100%}
+.btn-ok{background:#2f7a2a;border-color:#2f7a2a}.btn-warn{background:#b8860b;border-color:#b8860b}.btn-bad{background:#a33a2f;border-color:#a33a2f}.btn-mute{background:#6b5d54;border-color:#6b5d54}

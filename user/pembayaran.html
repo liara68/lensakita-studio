@@ -16,17 +16,21 @@
 <div id="payBox" class="book-grid">
   <section class="panel"><h2>Rincian transaksi</h2><dl class="pay-list" id="payInfo"></dl></section>
   <section class="panel"><h2>Metode pembayaran</h2>
-    <div id="payAction">
-      <p class="payment-intro">Pilih salah satu metode pembayaran. Status pesanan tidak akan berubah menjadi berhasil sebelum admin memverifikasi dana masuk.</p>
-      <div id="methods" class="payment-methods"></div>
-      <section id="methodDetails" class="payment-detail" aria-live="polite">
-        <p>Pilih metode pembayaran untuk melihat instruksi.</p>
-      </section>
-      <label class="payment-ack" id="ackWrap" hidden><input type="checkbox" id="paymentAck"> Saya sudah melakukan pembayaran sesuai instruksi dan memahami bahwa status masih menunggu verifikasi admin.</label>
-      <button class="btn" id="btnPay" style="width:100%;margin-top:14px" disabled>Kirim Konfirmasi Pembayaran</button>
-      <p class="qris-note">Jangan mengirim konfirmasi jika belum membayar. Admin akan memeriksa bukti/dana masuk sebelum mengubah status menjadi Berhasil.</p>
-    </div>
+    <div class="sim-banner">Mode simulasi: tampilan menyerupai alur Midtrans Sandbox, tetapi ini bukan transaksi Midtrans sungguhan dan tidak memakai uang.</div>
+    <div id="payAction"><div id="methods"></div><button class="btn" id="btnPay" style="width:100%;margin-top:14px">Bayar Sekarang</button></div>
   </section>
+</div>
+<div class="modal" id="sim" role="dialog" aria-modal="true" aria-labelledby="simTitle">
+  <div class="modal-box" style="max-width:440px"><button class="modal-close" aria-label="Tutup">&times;</button>
+    <h2 id="simTitle">Simulator pembayaran</h2>
+    <p style="color:#6b5d54">Pilih hasil yang ingin Anda uji, seperti pada simulator Midtrans Sandbox.</p>
+    <div class="sim-opt">
+      <button class="btn btn-ok" data-result="berhasil">Simulasikan: Berhasil</button>
+      <button class="btn btn-warn" data-result="pending">Simulasikan: Pending</button>
+      <button class="btn btn-bad" data-result="gagal">Simulasikan: Gagal</button>
+      <button class="btn btn-mute" data-result="kedaluwarsa">Simulasikan: Kedaluwarsa</button>
+    </div>
+  </div>
 </div>
 </main>
 <footer class="site-footer" id="site-footer"></footer>

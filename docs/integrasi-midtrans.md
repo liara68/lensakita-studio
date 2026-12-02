@@ -1,6 +1,6 @@
-# Rencana Integrasi Payment Gateway (memerlukan backend)
+# Integrasi Midtrans Sandbox (memerlukan backend)
 
-Saat ini belum ada payment gateway aktif. Kartu Kredit dan GoPay ditampilkan sebagai belum tersedia sampai backend terpasang. QRIS/transfer manual memerlukan data resmi toko dan verifikasi admin. Dokumen ini adalah panduan pengembangan, bukan bukti integrasi sudah aktif. Pembayaran otomatis TIDAK boleh bergantung pada JavaScript browser.
+Versi demo memakai simulasi di browser. Pembayaran asli TIDAK boleh bergantung pada JavaScript browser.
 
 ## Alur
 1. Browser kirim `booking_id` ke backend (`/api/create-transaction`).
@@ -19,7 +19,7 @@ Saat ini belum ada payment gateway aktif. Kartu Kredit dan GoPay ditampilkan seb
 ## Contoh PHP: membuat transaksi (create-transaction.php)
 ```php
 <?php
-$serverKey = getenv('MIDTRANS_SERVER_KEY'); // simpan di environment server, jangan hardcode
+$serverKey = 'SB-Mid-server-XXXX';          // dari file konfigurasi
 $orderId   = 'LK-' . $bookingId . '-' . time();
 $amount    = (int) $booking['total_price'];  // ambil dari database
 $payload = ['transaction_details' => ['order_id' => $orderId, 'gross_amount' => $amount]];
@@ -51,6 +51,6 @@ Daftarkan URL notifikasi di Midtrans Dashboard Sandbox (Settings > Payment > Not
 
 ## Memasang Snap di halaman
 ```html
-<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="CLIENT_KEY_DARI_KONFIGURASI"></script>
+<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-XXXX"></script>
 <script>snap.pay(tokenDariBackend);</script>
 ```

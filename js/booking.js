@@ -15,7 +15,7 @@ function myOrders() {
 }
 function orderActions(r) {
   if (r.t && r.t.status === 'berhasil') return `<a class="btn btn-sm" href="struk.html?trx=${r.t.id}">Lihat Struk</a>`;
-  if (r.t && r.b.status !== 'dibatalkan') return `<a class="btn btn-sm" href="pembayaran.html?trx=${r.t.id}">${r.t.status === 'pending' ? 'Lihat Pembayaran' : 'Bayar'}</a>`;
+  if (r.t && r.b.status !== 'dibatalkan') return `<a class="btn btn-sm" href="pembayaran.html?trx=${r.t.id}">Bayar</a>`;
   return '';
 }
 function orderRows(list, withDetail) {
@@ -102,7 +102,7 @@ if (me && $('histBody')) {
   $('filterStatus').onchange = draw; draw();
   const nw = new URLSearchParams(location.search).get('new');
   const pay = new URLSearchParams(location.search).get('pay');
-  if (pay) toast({pending:'Konfirmasi pembayaran terkirim. Status: Menunggu Konfirmasi sampai admin memverifikasi pembayaran Anda.', gagal:'Pembayaran gagal. Silakan coba lagi.', kedaluwarsa:'Pembayaran kedaluwarsa. Silakan coba lagi.'}[pay] || 'Status pembayaran diperbarui.', pay === 'pending' ? '' : 'error');
+  if (pay) toast({pending:'Pembayaran pending. Selesaikan pembayaran lewat tombol Bayar.', gagal:'Pembayaran gagal. Silakan coba lagi.', kedaluwarsa:'Pembayaran kedaluwarsa. Silakan coba lagi.'}[pay] || 'Status pembayaran diperbarui.', pay === 'pending' ? '' : 'error');
   if (nw) toast('Booking ' + nw + ' berhasil dibuat. Klik Bayar untuk melanjutkan.');
 
   const modal = $('modal'), body = $('modalBody');

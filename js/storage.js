@@ -1,6 +1,6 @@
 /* js/storage.js - "Database" demo memakai LocalStorage.
    CATATAN: LocalStorage hanya untuk demonstrasi, BUKAN penyimpanan aman untuk website produksi. */
-const DB_KEY = 'lensakita_db_v2';
+const DB_KEY = 'lensakita_db_v1';
 const SESSION_KEY = 'lensakita_session_v1';
 
 const rupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -8,7 +8,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) : '-';
 
 const STATUS_BOOKING = {menunggu:'Menunggu konfirmasi', dikonfirmasi:'Dikonfirmasi', dikerjakan:'Sedang dikerjakan', selesai:'Selesai', dibatalkan:'Dibatalkan'};
-const STATUS_BAYAR = {belum:'Belum dibayar', pending:'Menunggu Konfirmasi', berhasil:'Berhasil', gagal:'Gagal', kedaluwarsa:'Kedaluwarsa'};
+const STATUS_BAYAR = {belum:'Belum dibayar', pending:'Pending', berhasil:'Berhasil', gagal:'Gagal', kedaluwarsa:'Kedaluwarsa'};
 
 function buildSeed() {
   const users = [
@@ -51,18 +51,18 @@ function buildSeed() {
   const pk = (sid, name) => packages.find(p => p.serviceId===sid && p.name===name);
   // [userId, serviceId, paket, tanggal acara, status booking, status bayar, metode, tanggal dibuat]
   const demo = [
-    [2,1,'Basic','2026-09-12','selesai','belum','','2026-09-02'],
-    [2,5,'Standard','2026-09-25','selesai','belum','','2026-09-15'],
-    [2,9,'Premium','2026-10-18','dikerjakan','belum','','2026-10-05'],
-    [2,14,'Basic','2026-11-22','dikonfirmasi','belum','','2026-11-03'],
+    [2,1,'Basic','2026-09-12','selesai','berhasil','Transfer Bank (BCA VA)','2026-09-02'],
+    [2,5,'Standard','2026-09-25','selesai','berhasil','GoPay','2026-09-15'],
+    [2,9,'Premium','2026-10-18','dikerjakan','berhasil','QRIS','2026-10-05'],
+    [2,14,'Basic','2026-11-22','dikonfirmasi','pending','Transfer Bank (BNI VA)','2026-11-03'],
     [2,3,'Standard','2026-11-30','menunggu','belum','','2026-11-08'],
-    [2,6,'Basic','2026-10-10','dibatalkan','belum','','2026-10-01']
+    [2,6,'Basic','2026-10-10','dibatalkan','gagal','Kartu Kredit (Sandbox)','2026-10-01']
   ];
   const bookings = [], transactions = [];
   demo.forEach((d,i) => {
     const p = pk(d[1], d[2]), n = i+1, day = d[7].replace(/-/g,'');
     bookings.push({id:n, code:'BK-'+day+'-'+String(n).padStart(3,'0'), userId:d[0], serviceId:d[1], packageId:p.id, date:d[3], time:'09:00', location:'Jakarta', wa:'081200000002', notes:'', total:p.price, status:d[4], createdAt:d[7]});
-    transactions.push({id:n, trxNo:'TRX-'+day+'-'+String(n).padStart(3,'0'), bookingId:n, userId:d[0], amount:p.price, method:d[6], status:d[5], createdAt:d[7], paidAt:null});
+    transactions.push({id:n, trxNo:'TRX-'+day+'-'+String(n).padStart(3,'0'), bookingId:n, userId:d[0], amount:p.price, method:d[6], status:d[5], createdAt:d[7], paidAt:d[5]==='berhasil'?d[7]:null});
   });
   return {users, categories, services, packages, bookings, transactions};
 }
