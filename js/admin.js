@@ -196,7 +196,8 @@ $('svcForm').onsubmit = async ev => {
   }
 
   const x = Store.load();
-  let t = x.services.find(z => z.id === id);
+let t = x.services.find(z => z.id === id);
+let supabaseId = Number(t?.supabaseId || 0);
 
   const image =
     uploadedImg ||
@@ -214,15 +215,42 @@ $('svcForm').onsubmit = async ev => {
 
   try {
     let result;
+    console.log('ID lokal:', id);
+console.log('ID Supabase:', supabaseId);
 
-    if (id) {
-      result = await supabaseClient
-        .from('services')
-        .update(serviceData)
-        .eq('id', id)
-        .select('id')
-        .single();
-    } else {
+if (id) {
+  if (!t) {
+    throw new Error('Data layanan lokal tidak ditemukan.');
+  }
+
+  // Cari ID Supabase berdasarkan nama dan kategori lama
+  if (!supabaseId) {
+    const { data: matches, error: findError } = await supabaseClient
+      .from('services')
+      .select('id')
+      .eq('name', t.name)
+      .eq('category_id', Number(t.categoryId));
+
+    if (findError) throw findError;
+
+    if (!matches || matches.length !== 1) {
+      throw new Error(
+        'Layanan tidak cocok atau ditemukan lebih dari satu. Data tidak diubah.'
+      );
+    }
+
+    supabaseId = Number(matches[0].id);
+  }
+
+  result = await supabaseClient
+    .from('services')
+    .update(serviceData)
+    .eq('id', supabaseId)
+    .select('id')
+    .single();
+
+} else 
+  {
       result = await supabaseClient
         .from('services')
         .insert(serviceData)
@@ -278,7 +306,8 @@ $('svcForm').onsubmit = async ev => {
     }
 
     Object.assign(t, {
-      id: serviceId,
+      id: t.id || serviceId,
+      supabaseId: serviceId,
       categoryId: Number($('fCat').value),
       name: serviceData.name,
       desc: serviceData.description,

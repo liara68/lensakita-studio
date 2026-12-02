@@ -66,8 +66,7 @@ const pkgCard = (p, svcId) => `
     <h2 class="cat-title" id="${esc(c.slug)}">${esc(c.name)}</h2>
     <div class="grid g4">${db.services
   .filter(s =>
-    Number(s.categoryId) === Number(c.id) &&
-    !(s.image || '').includes('picsum.photos')
+    Number(s.categoryId) === Number(c.id)
   )
   .map(s => `
       <article class="card">
