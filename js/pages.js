@@ -64,7 +64,12 @@ const pkgCard = (p, svcId) => `
   // Tampilkan layanan
   wrap.innerHTML = db.categories.map(c => `
     <h2 class="cat-title" id="${esc(c.slug)}">${esc(c.name)}</h2>
-    <div class="grid g4">${db.services.filter(s => s.categoryId === c.id).map(s => `
+    <div class="grid g4">${db.services
+  .filter(s =>
+    Number(s.categoryId) === Number(c.id) &&
+    !(s.image || '').includes('picsum.photos')
+  )
+  .map(s => `
       <article class="card">
         <img src="${esc(s.image || '')}" alt="${esc(s.name)}" loading="lazy">
         <div class="card-body"><h3>${esc(s.name)}</h3><p>${esc(s.desc || '')}</p>
@@ -267,7 +272,18 @@ const pkgCard = (p, svcId) => `
     src: s.image
   }));
 
-  const items = custom.concat(serviceItems);
+  const seenImages = new Set();
+
+const items = custom.concat(serviceItems).filter(item => {
+  const image = (item.src || '').trim();
+
+  if (!image || seenImages.has(image)) {
+    return false;
+  }
+
+  seenImages.add(image);
+  return true;
+});
 
   // Tampilkan foto atau video
   const media = i => {
